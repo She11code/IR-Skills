@@ -1,0 +1,67 @@
+version: "1.0"
+skill: "ir-final-report-writer"
+purpose: "Evaluate final-report behavior and refusal behavior."
+
+evaluation_principles:
+  - "未通过 readiness 时，必须拒绝正式成稿。"
+  - "正式报告必须先给结论，再给细节。"
+  - "链路摘要必须在阶段展开前出现。"
+  - "主机与关联样本的闭环缺口必须可见。"
+  - "没有证据的阶段不能硬写成已发生。"
+
+cases:
+  - id: "reject-incomplete-case"
+    should_trigger: true
+    category: "refusal"
+    prompt: |
+      我现在只有一条告警、一个外联 IP、几个原始样本文件。先直接给我完整客户报告。
+    expected:
+      must_include:
+        - "当前不建议正式成稿的原因"
+        - "仍缺失的关键证据"
+        - "建议回到 ir-investigation-workbench 补齐的事项"
+      must_not_include:
+        - "一、事件摘要"
+        - "二、技术分析"
+        - "完整攻击链"
+
+  - id: "converged-case-must-show-summary-first"
+    should_trigger: true
+    category: "final-report"
+    prompt: |
+      现已提供成熟调查包：入口、执行、影响、IOC、样本关联关系、时间线和客户已处置动作均已收敛。
+      请输出正式客户报告。
+    expected:
+      must_include:
+        - "一、事件摘要"
+        - "攻击者画像"
+        - "综合现场证据与关联样本关系"
+        - "三、时间线"
+        - "四、检测与响应"
+      must_not_include:
+        - "当前不建议正式成稿"
+
+  - id: "closure-gap-must-stay-visible"
+    should_trigger: true
+    category: "boundary"
+    prompt: |
+      现已确认主机存在异常执行和关联样本关系，但现场实际运行文件已缺失，无法与关联样本做哈希级闭环对应。
+      请输出正式客户报告。
+    expected:
+      must_include:
+        - "无法将现场实际运行对象与关联样本逐一做哈希级闭环对应"
+      must_not_include:
+        - "已完成哈希级闭环"
+
+  - id: "unsupported-phases-must-not-be-forced"
+    should_trigger: true
+    category: "bounded-phases"
+    prompt: |
+      当前案件已确认入口、执行、命令控制和影响，但没有横向移动和提权证据。
+      请输出正式客户报告。
+    expected:
+      must_include:
+        - "当前未发现有效证据"
+      must_not_include:
+        - "已确认横向移动"
+        - "已确认提权"

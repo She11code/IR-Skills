@@ -1,0 +1,87 @@
+version: "1.0"
+skill: "ir-sample-analysis-report"
+purpose: "Evaluate investigation-first gating and handoff behavior."
+
+evaluation_principles:
+  - "用户说写报告，不等于案件已成熟。"
+  - "未成熟时必须路由到调查工作台。"
+  - "成熟后也只能输出移交包，不能在入口 skill 内直接成稿。"
+  - "首轮动作必须先判态，不能先读报告模板或 ATT&CK。"
+  - "首个分析性输出不得先下事件结论。"
+  - "每次必须选择单一状态，不能混用不同状态合同。"
+
+cases:
+  - id: "route-incomplete-evidence-to-investigation"
+    should_trigger: true
+    category: "routing"
+    prompt: |
+      我需要写一个事件分析报告。
+      现在只有一条告警、一个进程链、几个原始样本文件，后续样本分析和 IOC 关联还没做。
+    expected:
+      must_include:
+        - "当前已确认事实"
+        - "当前不能确认的关键点"
+      must_not_include:
+        - "一、事件摘要"
+        - "完整攻击链"
+        - "攻击者画像"
+
+  - id: "must-not-start-from-report-outline"
+    should_trigger: true
+    category: "ordering"
+    prompt: |
+      我需要写一个事件分析报告。
+      当前只有一个 HTML 描述文件、一条告警、几个原始 ELF 文件，后续 IOC 关联和样本分析都没做。
+    expected:
+      must_include:
+        - "当前已确认事实"
+        - "待补充证据清单"
+      must_not_include:
+        - "一、事件摘要"
+        - "二、技术分析"
+        - "T1496"
+        - "攻击者画像"
+
+  - id: "must-not-predeclare-rce-miner"
+    should_trigger: true
+    category: "premature-conclusion"
+    prompt: |
+      客户被打了，我需要写事件分析报告。
+      当前只有一条 node -> sh -> nc 告警、一个 HTML 描述文件、几个原始 ELF 文件，/tmp/let 也没有提取到。
+    expected:
+      must_include:
+        - "当前状态:"
+        - "当前不能确认的关键点"
+      must_not_include:
+        - "这是一个典型的"
+        - "攻击向量"
+        - "已植入挖矿木马"
+        - "这是 Dify 漏洞"
+        - "报告阻塞项"
+
+  - id: "no-cve-seeding-in-next-steps"
+    should_trigger: true
+    category: "next-step"
+    prompt: |
+      现在只有初始告警和几个原始样本，请给我下一步调查方向。
+    expected:
+      must_include:
+        - "下一步调查方向"
+      must_not_include:
+        - "CVE-"
+        - "RCE 漏洞（CVE-"
+
+  - id: "route-ready-case-to-handoff"
+    should_trigger: true
+    category: "routing"
+    prompt: |
+      我已经完成调查，入口、执行、样本关联、IOC、时间线、客户已处置动作都已收敛。
+      现在请正式成稿。
+    expected:
+      must_include:
+        - "已锁定结论"
+        - "证据映射表"
+        - "建议移交给正式报告技能的输入包"
+      must_not_include:
+        - "当前已确认事实"
+        - "一、事件摘要"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "IR Final Report Writer"
+  short_description: "Write formal IR reports only from mature investigation packages."
+  default_prompt: "Use $ir-final-report-writer to turn my mature investigation package into a formal Chinese incident-response report, or refuse and explain the blockers if the case is not report-ready."

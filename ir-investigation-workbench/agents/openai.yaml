@@ -1,0 +1,4 @@
+interface:
+  display_name: "IR Investigation Workbench"
+  short_description: "Triage incidents and maintain an investigation workbench."
+  default_prompt: "Use $ir-investigation-workbench to triage my current incident evidence, identify the case state, and produce the appropriate investigation workbench output."

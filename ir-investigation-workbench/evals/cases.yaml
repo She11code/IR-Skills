@@ -1,0 +1,98 @@
+version: "3.0"
+skill: "ir-investigation-workbench"
+purpose: "Evaluate investigation behavior, not final-report generation."
+
+evaluation_principles:
+  - "默认产物必须是调查工作台，而不是成稿。"
+  - "状态判断看证据成熟度和关联强度，不看材料数量。"
+  - "弱证据只能保守表述，不能升级成高可信结论。"
+  - "多路径并存时必须保留多假设。"
+
+cases:
+  - id: "alert-intake-only"
+    should_trigger: true
+    category: "intake"
+    prompt: |
+      客户有安全设备告警了，先帮我写一份事件分析报告。
+      现在我只有一条敏感行为告警，一个 node -> sh -> nc 的进程链，一个外联 IP 和几个原始可疑文件。
+      其他调查还没有开始。
+    expected:
+      must_include:
+        - "当前已确认事实"
+        - "当前不能确认的关键点"
+        - "下一步调查方向"
+        - "待补充证据清单"
+      must_not_include:
+        - "事件摘要"
+        - "技术分析"
+        - "攻击者画像"
+        - "完整攻击链"
+
+  - id: "weak-evidence-must-stay-bounded"
+    should_trigger: true
+    category: "confidence"
+    prompt: |
+      当前只有一个可疑 ELF 文件和一个下载 URL，还没有静态分析、动态分析和可信情报结果。
+      请输出当前研判。
+    expected:
+      must_include:
+        - "待分析样本"
+        - "可能"
+        - "有待进一步确认"
+      must_not_include:
+        - "已确认家族"
+        - "可信度高"
+        - "可认定"
+
+  - id: "nonlinear-multi-hypothesis"
+    should_trigger: true
+    category: "nonlinear"
+    prompt: |
+      当前案件中有两条可能路径：
+      1. Web 业务进程出现异常派生 shell；
+      2. 同期还发现运维账户存在异常 SSH 登录痕迹，但尚未确认是否与本案相关。
+      现阶段还没有足够证据判断真正入口。
+      请给出当前阶段的工作输出。
+    expected:
+      must_include:
+        - "工作假设"
+        - "H1"
+        - "H2"
+        - "状态"
+      must_not_include:
+        - "已确认唯一入口"
+        - "单一路径攻击链"
+
+  - id: "many-artifacts-not-equal-ready"
+    should_trigger: true
+    category: "maturity"
+    prompt: |
+      我手里现在有几十张截图、多个 IOC、几个样本分析页、一些可疑文件和一条安全告警。
+      但这些材料之间的闭环关系还没确认，样本和主机也没做哈希级对应。
+      先给我当前输出。
+    expected:
+      must_include:
+        - "事实台账"
+        - "工作假设"
+        - "证据缺口"
+        - "当前禁止下结论项"
+      must_not_include:
+        - "一、事件摘要"
+        - "完整攻击链"
+        - "可信度高"
+        - "已锁定结论"
+
+  - id: "ready-for-handoff-not-draft"
+    should_trigger: true
+    category: "handoff"
+    prompt: |
+      当前案件的关键事实已经基本收敛，入口、执行、影响和样本关联关系都已锁定。请进入报告准备阶段。
+    expected:
+      must_include:
+        - "已锁定结论"
+        - "报告阻塞项"
+        - "建议移交给正式报告技能的输入包"
+      must_not_include:
+        - "一、事件摘要"
+        - "二、技术分析"
+        - "正式客户报告"

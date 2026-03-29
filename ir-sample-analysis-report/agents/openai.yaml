@@ -1,0 +1,4 @@
+interface:
+  display_name: "IR Report Router"
+  short_description: "Gate IR report requests into investigation output or handoff packages."
+  default_prompt: "Use $ir-sample-analysis-report to first determine evidence maturity for my incident, keep incomplete cases in investigation-workbench output, and for mature cases output only a handoff package for a separate final-report skill."
